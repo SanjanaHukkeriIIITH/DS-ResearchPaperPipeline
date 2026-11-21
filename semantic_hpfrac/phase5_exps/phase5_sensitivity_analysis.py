@@ -15,6 +15,7 @@ is no pass threshold. Once Phase 3/4 ground truth exists, add its AUC per grid
 point (plan item 9) so stability can be weighed against accuracy.
 
 Run:  python3 phase5_exps/phase5_sensitivity_analysis.py [--lam X] [--predictions FILE]
+        [--extra-policies phase2_exps/reports/phase2_policies.csv]
 Output: reports/phase5_sensitivity_analysis.csv (long) and
         reports/phase5_sensitivity_matrix.csv (paper tau, policy x lambda, at the reference delta)
 """
@@ -46,7 +47,16 @@ def main():
     ap.add_argument("--lam", type=float, default=None, help="reference lambda (default: core.metrics FULL.lam)")
     ap.add_argument("--predictions", default=DEFAULT_PREDICTIONS)
     ap.add_argument("--top-k", type=int, default=100)
+    ap.add_argument("--extra-policies", default=None,
+                    help="CSV with policy,w_method,w_result,w_background (e.g. phase2_exps/reports/phase2_policies.csv); "
+                         "added to the grid whatever their ordering")
     args = ap.parse_args()
+
+    policies = dict(POLICIES)
+    if args.extra_policies:
+        for r in pd.read_csv(args.extra_policies).itertuples():
+            policies[f"{r.policy} ({r.w_method:g},{r.w_result:g},{r.w_background:g})"] = (
+                r.w_method, r.w_result, r.w_background)
 
     print(BANNER, "\n")
     edges, authorship, info = load_phase5_graph(args.predictions)
@@ -55,13 +65,13 @@ def main():
     ref = FULL if args.lam is None else replace(FULL, lam=args.lam)
     lambdas = sorted(set(LAMBDAS + [ref.lam]))
     print(f"Reference: lambda={ref.lam}, delta={ref.delta}, weights={ref.intent_weights}")
-    print(f"Grid: {len(POLICIES)} policies x {len(lambdas)} lambdas x {len(DELTAS)} deltas\n")
+    print(f"Grid: {len(policies)} policies x {len(lambdas)} lambdas x {len(DELTAS)} deltas\n")
 
     ref_paper = paper_scores(edges, ref)
     ref_author = author_metric(authorship, ref_paper, ref)
 
     rows = []
-    for pol, (m, r, b) in POLICIES.items():
+    for pol, (m, r, b) in policies.items():
         for lam in lambdas:
             for delta in DELTAS:
                 cfg = replace(ref, intent_weights={"method": m, "result": r, "background": b},
@@ -79,7 +89,7 @@ def main():
 
     out = pd.DataFrame(rows)
     matrix = out[out["delta"] == ref.delta].pivot(index="lambda", columns="policy", values="paper_tau_vs_ref")
-    matrix = matrix[list(POLICIES)]
+    matrix = matrix[list(policies)]
     os.makedirs(REPORTS, exist_ok=True)
     out.to_csv(os.path.join(REPORTS, "phase5_sensitivity_analysis.csv"), index=False)
     matrix.to_csv(os.path.join(REPORTS, "phase5_sensitivity_matrix.csv"))

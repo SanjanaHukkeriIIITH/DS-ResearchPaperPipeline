@@ -116,3 +116,62 @@ Phase 1 predictions are expected the day after this brief is handed over.
 - Metric definitions, `core/metrics.py`, Phase 5 scripts: Sanjana.
 - Phase 1 predictions file and final λ: Phase 1 owner. Ask early whether the new predictions keep the column names in `edge_predictions_scaled.parquet` (`citing_paper_id`, `cited_paper_id`, `predicted_intent`, `raw_importance`), so `--predictions` works unchanged.
 - Phase 4 matched pairs: Phase 3/4 owner.
+
+## 10. Decision and results (Nov 21)
+
+### Main method, as fixed before the final run
+
+Method A, made precise because of the section 4 checks:
+
+- **Estimate:** Mantel–Haenszel risk ratio of `isKeyCitation`, intent vs Background, stratified by SciCite split × mention count.
+- **Pairs used:** single-label pairs with 1–2 mentions (5,634 of 6,100).
+- **Why stratify:** S2's key-citation flag rises steeply with mention count, and Background pairs are mentioned more often. Comparing intents at the same mention count removes that.
+- **Why 1–2 mentions only:** Method and Result pairs almost never have 3 or more mentions, so there is nothing to compare Background against there.
+- **Why single-label pairs only:** a pair whose mentions carry different intents has no single intent.
+
+Contrasts: raw deduplicated pairs, single-mention pairs, logistic regression odds ratio, information content, and the main estimate per split. Script: `phase2_exps/derive_intent_weights.py`.
+
+### Weights (Background = 1.0, 95% bootstrap CI, 1,000 draws over paper pairs)
+
+| Estimate | Method | Result |
+|---|---|---|
+| **Main (MH, stratified)** | **1.34 [1.21, 1.50]** | **0.88 [0.75, 1.02]** |
+| Raw deduplicated pairs (confounded) | 0.89 [0.83, 0.95] | 0.72 [0.66, 0.79] |
+| Single-mention pairs | 1.25 [1.11, 1.42] | 0.73 [0.61, 0.87] |
+| Logistic odds ratio (not a rate ratio) | 1.53 [1.36, 1.82] | 0.85 [0.68, 1.01] |
+| Information content (rarity) | 1.09 [1.02, 1.17] | 1.98 [1.88, 2.09] |
+| Main, train only | 1.54 [1.33, 1.82] | 1.09 [0.89, 1.33] |
+| Main, dev only | 1.62 [0.95, 3.05] | 0.92 [0.38, 1.85] |
+| Main, test only | 1.07 [0.90, 1.27] | 0.55 [0.39, 0.75] |
+| Hand-set (paper) | 1.50 | 1.20 |
+
+What this says:
+
+- **The reversal was a confounder.** Background beats Method on raw pairs only because Background pairs are mentioned more often. At equal mention count, Method citations are flagged as influential about a third more often than Background ones.
+- **Method's upweighting is supported.** The hand-set 1.5 sits at the top of the CI.
+- **Result's upweighting is not.** Result is about equal to Background or below it (0.88, CI includes 1). The hand-set 1.2 is outside the CI.
+- **The splits disagree.** Train and dev give Method about 1.5–1.6; test gives about 1.07 (CI includes 1). Report this. The pooled estimate is the default.
+
+Proposed default weights for the team to agree: **Method 1.34, Result 0.88, Background 1.0** (or Method 1.3, Result 1.0, Background 1.0 if a rounded, "Result is not distinguishable from Background" version is preferred). Do not change `core/metrics.py` until agreed.
+
+### Ranking check (pipeline test only)
+
+Run with:
+
+`phase5_sensitivity_analysis.py --extra-policies phase2_exps/reports/phase2_policies.csv`
+
+- Against the hand-set weights, the derived weights give paper τ = 0.99 at λ = 0.18.
+- On today's graph every weight set gives τ ≥ 0.91, because scores are only 0, 1 or 2.
+- **This says nothing about whether the weights matter.** Rerun it once the Phase 1 predictions and λ, and the Phase 3 author data, exist.
+
+### What shows that the weighting makes the metric better
+
+Phase 2 can't show this on its own. It only shows the weights are grounded. The test is the held-out Phase 4 check (section 6.3), with these rows side by side:
+
+1. standard hp-frac (no semantics)
+2. Semantic hp-frac with intent weights off (equal weights)
+3. Semantic hp-frac with the hand-set weights
+4. Semantic hp-frac with the derived weights
+
+- If row 4 beats rows 1 and 2, intent weighting improves the metric, with weights chosen without looking at the test set.
+- If it doesn't, we report that.

@@ -34,14 +34,16 @@ HEADERS = {"x-api-key": KEY} if KEY else {}
 
 
 def request(method, url, tries=12, **kw):
-    wait = 2
-    for _ in range(tries):
+    wait, attempt = 2, 0
+    while attempt < tries:
         try:
             r = requests.request(method, url, headers=HEADERS, timeout=60, **kw)
         except requests.RequestException as e:
-            print(f"  connection error {e}; retry in {wait}s")
+            # Network outages don't count against `tries`: wait them out.
+            print(f"  connection error ({type(e).__name__}); retry in {wait}s")
             time.sleep(wait); wait = min(wait * 2, 120)
             continue
+        attempt += 1
         if r.status_code == 200:
             time.sleep(1.05)  # keyed limit is 1 request/second
             return r.json()

@@ -42,9 +42,19 @@ def main():
     sec = pd.read_csv(os.path.join(RESULTS, "sections.csv")).drop_duplicates(["variant", "seed", "section"], keep="last")
     piv = (sec.groupby(["section", "variant"])["test_macro_f1"].mean().mul(100).round(1)
               .unstack("variant").reindex(columns=[v for v in ORDER if v in set(sec["variant"])]))
-    piv.insert(0, "n_test", sec.groupby("section")["n"].first())
+    # Macro-F1 inside one section is unstable when a class is nearly absent
+    # there (e.g. few Background/Result citations in Methods), so report the
+    # intent mix and accuracy alongside it.
+    first = sec.groupby("section").first()
+    mix = first[["n_background", "n_method", "n_result"]].div(first["n"], axis=0).mul(100).round(0)
+    piv.insert(0, "n_test", first["n"])
+    for c in ("background", "method", "result"):
+        piv.insert(1 + ["background", "method", "result"].index(c), f"% {c}", mix[f"n_{c}"])
+    acc = (sec.groupby(["section", "variant"])["test_accuracy"].mean().mul(100).round(1)
+              .unstack("variant").add_prefix("acc "))
+    piv = piv.join(acc)
     piv.to_csv(os.path.join(RESULTS, "table_sections.csv"))
-    print("\nTest macro-F1 by citation section (mean over seeds):")
+    print("\nTest macro-F1 (and accuracy) by citation section, mean over seeds:")
     print(piv.to_string())
 
 

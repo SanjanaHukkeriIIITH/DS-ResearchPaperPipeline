@@ -96,7 +96,9 @@ def run(variant, seed, data, edges, args):
 
     sec = edges.loc[test_ids.cpu().numpy(), "section"].to_numpy()
     sections = [dict(variant=variant, seed=seed, section=s, n=int((sec == s).sum()),
-                     test_macro_f1=f1_score(gold[sec == s], pred[sec == s], average="macro"))
+                     test_macro_f1=f1_score(gold[sec == s], pred[sec == s], average="macro"),
+                     test_accuracy=float((gold[sec == s] == pred[sec == s]).mean()),
+                     **{f"n_{c}": int((gold[sec == s] == i).sum()) for i, c in enumerate(INTENT_NAMES)})
                 for s in sorted(set(sec))]
     return row, sections, model
 

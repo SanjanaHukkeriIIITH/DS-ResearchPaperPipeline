@@ -79,7 +79,9 @@ def run(seed, data, args, device):
                best_epoch=best[1], epochs_run=args.epochs, lam=float("nan"),
                **{f"test_f1_{n}": f for n, f in zip(INTENT_NAMES, per_class)})
     sections = [dict(variant="scibert_finetuned", seed=seed, section=s, n=int((sec == s).sum()),
-                     test_macro_f1=f1_score(yte[sec == s], pred[sec == s], average="macro"))
+                     test_macro_f1=f1_score(yte[sec == s], pred[sec == s], average="macro"),
+                     test_accuracy=float((yte[sec == s] == pred[sec == s]).mean()),
+                     **{f"n_{c}": int((yte[sec == s] == i).sum()) for i, c in enumerate(INTENT_NAMES)})
                 for s in sorted(set(sec))]
     return row, sections
 

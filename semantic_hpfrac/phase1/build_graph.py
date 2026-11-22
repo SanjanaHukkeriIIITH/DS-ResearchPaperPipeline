@@ -94,7 +94,9 @@ def main():
     labeled_pairs = set(zip(labeled["citing_id"], labeled["cited_id"]))
     hop2 = hop2[[p not in labeled_pairs for p in zip(hop2["citing_id"], hop2["cited_id"])]]
     hop2 = hop2.assign(hop=2, split="unlabeled", label=None, section="other")
+    hop2["has_context"] = hop2["text"].notna()
     hop2["text"] = hop2["text"].fillna("Citation context missing.")  # April placeholder, kept for consistency
+    labeled["has_context"] = True
     edges = pd.concat([labeled, hop2], ignore_index=True)
 
     # ---- Papers: metadata and reusable April embeddings -------------------

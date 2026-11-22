@@ -116,7 +116,7 @@ def export(variant, data, edges, device):
         probs = torch.cat([F.softmax(model(data, ids), -1).cpu()
                            for ids in torch.arange(n, device=device).split(50_000)])
         alpha, alpha_content = model.attention()
-    out = edges[["citing_id", "cited_id", "hop", "split", "label", "section", "delta_t", "delta_t_missing"]].copy()
+    out = edges[["citing_id", "cited_id", "hop", "split", "label", "section", "delta_t", "delta_t_missing", "has_context"]].copy()
     out = out.rename(columns={"citing_id": "citing_paper_id", "cited_id": "cited_paper_id", "label": "gold_intent"})
     out["predicted_intent"] = [INTENT_NAMES[i] for i in probs.argmax(-1).tolist()]
     for i, name in enumerate(INTENT_NAMES):
@@ -127,6 +127,9 @@ def export(variant, data, edges, device):
     out["raw_importance"] = alpha_content.cpu().numpy()
     out["alpha_with_decay"] = alpha.cpu().numpy()
     out["learned_lambda"] = model.lam
+    # Hop-2 edges without a citation sentence are classified from the
+    # placeholder text and come out ~99% Background; flag them so the metric
+    # can treat their intent as unknown.
     path = os.path.join(RESULTS, "edge_predictions_phase1.parquet")
     out.to_parquet(path, index=False)
     print(f"saved {len(out):,} edges -> {path}  (lambda = {model.lam:.4f})")

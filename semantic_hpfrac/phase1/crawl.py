@@ -43,6 +43,11 @@ def request(method, url, tries=12, **kw):
             print(f"  connection error ({type(e).__name__}); retry in {wait}s")
             time.sleep(wait); wait = min(wait * 2, 120)
             continue
+        if r.status_code == 429:
+            # Rate limits are not failures: keep waiting, up to 5 min apart.
+            print(f"  HTTP 429; retry in {wait}s")
+            time.sleep(wait); wait = min(wait * 2, 300)
+            continue
         attempt += 1
         if r.status_code == 200:
             time.sleep(1.05)  # keyed limit is 1 request/second
@@ -98,8 +103,12 @@ def crawl_hop2(citing_ids):
     fields = "contexts,intents,title,abstract,year,authors"
     with open(HOP2_OUT, "a") as out, open(HOP2_DONE, "a") as log:
         for n, pid in enumerate(todo, 1):
-            res = request("GET", f"{API}/paper/{pid}/citations",
-                          params={"fields": fields, "limit": HOP2_CAP})
+            try:
+                res = request("GET", f"{API}/paper/{pid}/citations",
+                              params={"fields": fields, "limit": HOP2_CAP})
+            except RuntimeError as e:
+                print(f"  skipped {pid}: {e}")  # not marked done, so a rerun retries it
+                continue
             for c in (res or {}).get("data", []):
                 p = c.get("citingPaper") or {}
                 if not p.get("paperId"):

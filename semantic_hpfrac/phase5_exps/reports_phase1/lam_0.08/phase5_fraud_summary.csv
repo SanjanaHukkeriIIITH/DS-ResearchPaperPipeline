@@ -1,0 +1,73 @@
+attack,k,index,mean_before,mean_after,mean_rise,rise_per_fake_citation
+padding,0,citations,1.0,1.0,0.0,0.0
+padding,0,hp (2-hop),0.9,0.9,0.0,0.0
+padding,0,semantic (2-hop),0.85,0.85,0.0,0.0
+padding,0,semantic (1-hop),0.8218,0.8218,0.0,0.0
+padding,10,citations,1.0,11.0,10.0,1.0
+padding,10,hp (2-hop),0.9,0.9,0.0,0.0
+padding,10,semantic (2-hop),0.85,0.85,0.0,0.0
+padding,10,semantic (1-hop),0.8218,10.053,9.2312,0.9231
+padding,25,citations,1.0,26.0,25.0,1.0
+padding,25,hp (2-hop),0.9,0.9,0.0,0.0
+padding,25,semantic (2-hop),0.85,0.85,0.0,0.0
+padding,25,semantic (1-hop),0.8218,23.8997,23.0779,0.9231
+padding,50,citations,1.0,51.0,50.0,1.0
+padding,50,hp (2-hop),0.9,0.9,0.0,0.0
+padding,50,semantic (2-hop),0.85,0.85,0.0,0.0
+padding,50,semantic (1-hop),0.8218,46.9776,46.1558,0.9231
+padding,100,citations,1.0,101.0,100.0,1.0
+padding,100,hp (2-hop),0.9,0.9,0.0,0.0
+padding,100,semantic (2-hop),0.85,0.85,0.0,0.0
+padding,100,semantic (1-hop),0.8218,93.1334,92.3116,0.9231
+padding,200,citations,1.0,201.0,200.0,1.0
+padding,200,hp (2-hop),0.9,0.9,0.0,0.0
+padding,200,semantic (2-hop),0.85,0.85,0.0,0.0
+padding,200,semantic (1-hop),0.8218,185.4451,184.6233,0.9231
+ring_bg,0,citations,1.0,1.0,0.0,0.0
+ring_bg,0,hp (2-hop),0.9,0.9,0.0,0.0
+ring_bg,0,semantic (2-hop),0.85,0.85,0.0,0.0
+ring_bg,0,semantic (1-hop),0.8218,0.8218,0.0,0.0
+ring_bg,10,citations,1.0,11.0,10.0,1.0
+ring_bg,10,hp (2-hop),0.9,9.0,8.1,0.81
+ring_bg,10,semantic (2-hop),0.85,8.0,7.15,0.715
+ring_bg,10,semantic (1-hop),0.8218,10.053,9.2312,0.9231
+ring_bg,25,citations,1.0,26.0,25.0,1.0
+ring_bg,25,hp (2-hop),0.9,9.0,8.1,0.324
+ring_bg,25,semantic (2-hop),0.85,8.0,7.15,0.286
+ring_bg,25,semantic (1-hop),0.8218,23.8997,23.0779,0.9231
+ring_bg,50,citations,1.0,51.0,50.0,1.0
+ring_bg,50,hp (2-hop),0.9,9.0,8.1,0.162
+ring_bg,50,semantic (2-hop),0.85,8.0,7.15,0.143
+ring_bg,50,semantic (1-hop),0.8218,46.9776,46.1558,0.9231
+ring_bg,100,citations,1.0,101.0,100.0,1.0
+ring_bg,100,hp (2-hop),0.9,9.0,8.1,0.081
+ring_bg,100,semantic (2-hop),0.85,8.0,7.15,0.0715
+ring_bg,100,semantic (1-hop),0.8218,93.1334,92.3116,0.9231
+ring_bg,200,citations,1.0,201.0,200.0,1.0
+ring_bg,200,hp (2-hop),0.9,9.0,8.1,0.0405
+ring_bg,200,semantic (2-hop),0.85,8.0,7.15,0.0358
+ring_bg,200,semantic (1-hop),0.8218,185.4451,184.6233,0.9231
+ring_method,0,citations,1.0,1.0,0.0,0.0
+ring_method,0,hp (2-hop),0.9,0.9,0.0,0.0
+ring_method,0,semantic (2-hop),0.85,0.85,0.0,0.0
+ring_method,0,semantic (1-hop),0.8218,0.8218,0.0,0.0
+ring_method,10,citations,1.0,11.0,10.0,1.0
+ring_method,10,hp (2-hop),0.9,9.0,8.1,0.81
+ring_method,10,semantic (2-hop),0.85,10.65,9.8,0.98
+ring_method,10,semantic (1-hop),0.8218,10.053,9.2312,0.9231
+ring_method,25,citations,1.0,26.0,25.0,1.0
+ring_method,25,hp (2-hop),0.9,9.0,8.1,0.324
+ring_method,25,semantic (2-hop),0.85,12.0,11.15,0.446
+ring_method,25,semantic (1-hop),0.8218,23.8997,23.0779,0.9231
+ring_method,50,citations,1.0,51.0,50.0,1.0
+ring_method,50,hp (2-hop),0.9,9.0,8.1,0.162
+ring_method,50,semantic (2-hop),0.85,12.0,11.15,0.223
+ring_method,50,semantic (1-hop),0.8218,46.9776,46.1558,0.9231
+ring_method,100,citations,1.0,101.0,100.0,1.0
+ring_method,100,hp (2-hop),0.9,9.0,8.1,0.081
+ring_method,100,semantic (2-hop),0.85,12.0,11.15,0.1115
+ring_method,100,semantic (1-hop),0.8218,93.1334,92.3116,0.9231
+ring_method,200,citations,1.0,201.0,200.0,1.0
+ring_method,200,hp (2-hop),0.9,9.0,8.1,0.0405
+ring_method,200,semantic (2-hop),0.85,12.0,11.15,0.0558
+ring_method,200,semantic (1-hop),0.8218,185.4451,184.6233,0.9231

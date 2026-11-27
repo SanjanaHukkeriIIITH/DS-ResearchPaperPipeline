@@ -1,0 +1,11 @@
+variant,description,hops,intent,decay,attention,fractional,lambda,paper_tau_vs_full,paper_top100_overlap_vs_full,paper_tau_vs_standard,paper_top100_overlap_vs_standard,author_tau_vs_full,paper_mean_score,author_mean_score
+standard_hp_frac,Standard hp-frac (all components off),2,False,False,False,True,,0.8861,0.98,1.0,1.0,1.0,0.9231,0.0173
+full,Full Semantic hp-frac,2,True,True,True,True,0.08,1.0,1.0,0.8861,0.98,1.0,0.9017,0.0173
+minus_intent,Full minus intent weights,2,False,True,True,True,0.08,0.9886,1.0,0.876,0.98,1.0,0.8995,0.0173
+minus_decay,Full minus temporal decay,2,True,False,True,True,,0.8861,0.98,1.0,1.0,1.0,0.9231,0.0173
+minus_attention,Full minus attention,2,True,True,False,True,0.08,1.0,1.0,0.8861,0.98,1.0,0.9017,0.0173
+minus_fractional,Full minus co-author fractions (author level only),2,True,True,True,False,0.08,1.0,1.0,0.8861,0.98,0.0466,0.9017,0.89
+one_hop,"Full, but 1-hop instead of 2-hop",1,True,True,True,True,0.08,0.0217,0.14,0.0284,0.14,0.4426,0.7253,0.0054
+only_intent,Standard plus intent weights,2,True,False,False,True,,0.8861,0.98,1.0,1.0,1.0,0.9231,0.0173
+only_decay,Standard plus temporal decay,2,False,True,False,True,0.08,0.9886,1.0,0.876,0.98,1.0,0.8995,0.0173
+only_attention,Standard plus attention,2,False,False,True,True,,0.8861,0.98,1.0,1.0,1.0,0.9231,0.0173

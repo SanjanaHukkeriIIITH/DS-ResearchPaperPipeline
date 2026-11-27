@@ -72,6 +72,10 @@ def run(seed, data, args, device):
         if dev_f1 > best[0]:
             best = (dev_f1, epoch, copy.deepcopy({k: v.cpu() for k, v in model.state_dict().items()}))
     model.load_state_dict(best[2])
+    if args.save:
+        out = os.path.join(RESULTS, "scibert_finetuned")
+        model.save_pretrained(out); tok.save_pretrained(out)
+        print(f"  saved model -> {out}", flush=True)
     pred = predict(model, tok, xte, device)
     per_class = f1_score(yte, pred, average=None, labels=[0, 1, 2])
     row = dict(variant="scibert_finetuned", seed=seed, dev_macro_f1=best[0],
@@ -92,6 +96,8 @@ def main():
     ap.add_argument("--epochs", type=int, default=4)
     ap.add_argument("--lr", type=float, default=2e-5)
     ap.add_argument("--batch_size", type=int, default=16)
+    ap.add_argument("--save", action="store_true",
+                    help="save the dev-best model (used to label crawled edges in Phase 3/4)")
     ap.add_argument("--device", default="mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu")
     args = ap.parse_args()
     os.makedirs(RESULTS, exist_ok=True)
@@ -102,6 +108,8 @@ def main():
         row, sections = run(seed, data, args, device)
         print(f"scibert_finetuned seed {seed}: dev {row['dev_macro_f1']:.4f} test {row['test_macro_f1']:.4f} "
               f"({time.time() - t0:.0f}s)", flush=True)
+        if args.save:
+            continue   # the saved model's scores are already in runs.csv from the original runs
         for name, rows in (("runs", [row]), ("sections", sections)):
             path = os.path.join(RESULTS, f"{name}.csv")
             pd.DataFrame(rows).to_csv(path, mode="a", header=not os.path.exists(path), index=False)

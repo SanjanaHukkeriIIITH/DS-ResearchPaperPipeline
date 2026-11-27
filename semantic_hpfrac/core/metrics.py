@@ -111,6 +111,19 @@ def hirsch(values):
     return int(ranks[ok].max()) if ok.any() else 0
 
 
+def rational_hirsch(values):
+    """Hirsch index with the Ruane-Tol (2008) rational extension, used only to break
+    ties between authors with the same integer index:
+        h + 1 - deficit / (2h + 1),
+    where deficit is how much the top h+1 values fall short of h+1 in total.
+    Always in [h, h+1)."""
+    v = np.sort(np.asarray(list(values), dtype=float))[::-1]
+    h = hirsch(v)
+    top = np.concatenate([v[:h + 1], np.zeros(max(0, h + 1 - len(v)))])
+    deficit = np.clip(h + 1 - top, 0, None).sum()
+    return h + max(0.0, 1 - deficit / (2 * h + 1))
+
+
 def hm_index(citations, n_authors):
     """Schreiber's hm-index: h-index with ranks counted fractionally (1/a per paper)."""
     df = pd.DataFrame({"c": citations, "a": n_authors}).sort_values("c", ascending=False)

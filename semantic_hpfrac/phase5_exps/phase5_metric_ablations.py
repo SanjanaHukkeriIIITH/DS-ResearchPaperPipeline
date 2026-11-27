@@ -51,6 +51,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--lam", type=float, default=None, help="decay rate (default: core.metrics FULL.lam)")
     ap.add_argument("--predictions", default=DEFAULT_PREDICTIONS)
+    ap.add_argument("--out", default=REPORTS, help="output folder (default phase5_exps/reports); "
+                    "use a new folder per run so earlier outputs are kept")
     ap.add_argument("--top-k", type=int, default=100)
     args = ap.parse_args()
 
@@ -88,8 +90,8 @@ def main():
         })
 
     out = pd.DataFrame(rows)
-    os.makedirs(REPORTS, exist_ok=True)
-    path = os.path.join(REPORTS, "phase5_metric_ablations.csv")
+    os.makedirs(args.out, exist_ok=True)
+    path = os.path.join(args.out, "phase5_metric_ablations.csv")
     out.to_csv(path, index=False)
     with pd.option_context("display.width", 200, "display.max_columns", 20):
         print(out.drop(columns=["description"]).to_string(index=False))

@@ -122,6 +122,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--lam", type=float, default=None)
     ap.add_argument("--predictions", default=DEFAULT_PREDICTIONS)
+    ap.add_argument("--out", default=REPORTS, help="output folder (default phase5_exps/reports); "
+                    "use a new folder per run so earlier outputs are kept")
     ap.add_argument("--n-targets", type=int, default=20)
     ap.add_argument("--ring-size", type=int, default=10)
     ap.add_argument("--seed", type=int, default=0)
@@ -153,16 +155,16 @@ def main():
                .reset_index())
     summary["rise_per_fake_citation"] = np.where(summary["k"] > 0, summary["mean_rise"] / summary["k"].clip(lower=1), 0.0)
 
-    os.makedirs(REPORTS, exist_ok=True)
-    res.to_csv(os.path.join(REPORTS, "phase5_fraud_simulation_results.csv"), index=False)
-    summary.round(4).to_csv(os.path.join(REPORTS, "phase5_fraud_summary.csv"), index=False)
-    plot(summary, os.path.join(REPORTS, "phase5_fraud_resistance_curve.png"), args.ring_size)
+    os.makedirs(args.out, exist_ok=True)
+    res.to_csv(os.path.join(args.out, "phase5_fraud_simulation_results.csv"), index=False)
+    summary.round(4).to_csv(os.path.join(args.out, "phase5_fraud_summary.csv"), index=False)
+    plot(summary, os.path.join(args.out, "phase5_fraud_resistance_curve.png"), args.ring_size)
 
     wide = summary.pivot_table(index=["attack", "k"], columns="index", values="mean_rise", sort=False)[INDICES]
     with pd.option_context("display.width", 200):
         print(f"Mean rise per index over {len(targets)} target papers:")
         print(wide.round(3).to_string())
-    print(f"\nSaved results, summary and plot to {REPORTS}")
+    print(f"\nSaved results, summary and plot to {args.out}")
 
 
 if __name__ == "__main__":

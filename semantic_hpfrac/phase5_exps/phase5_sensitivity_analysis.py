@@ -38,7 +38,8 @@ POLICIES = {
     "method-focus (2.0,1.2,0.5)": (2.0, 1.2, 0.5),
     "extreme (3.0,1.5,0.5)": (3.0, 1.5, 0.5),
 }
-LAMBDAS = [0.0, 0.05, 0.1, 0.18, 0.3]
+LAMBDAS = [0.0, 0.05, 0.1, 0.18, 0.3]           # original grid, kept for comparison with earlier runs
+LAMBDAS_PHASE1 = [0.08, 0.131, 0.16]            # Phase 1 learned range (low, centre, high)
 DELTAS = [0.05, 0.1, 0.2]
 
 
@@ -46,6 +47,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--lam", type=float, default=None, help="reference lambda (default: core.metrics FULL.lam)")
     ap.add_argument("--predictions", default=DEFAULT_PREDICTIONS)
+    ap.add_argument("--out", default=REPORTS, help="output folder (default phase5_exps/reports); "
+                    "use a new folder per run so earlier outputs are kept")
     ap.add_argument("--top-k", type=int, default=100)
     ap.add_argument("--extra-policies", default=None,
                     help="CSV with policy,w_method,w_result,w_background (e.g. phase2_exps/reports/phase2_policies.csv); "
@@ -63,7 +66,7 @@ def main():
     print(describe(info))
 
     ref = FULL if args.lam is None else replace(FULL, lam=args.lam)
-    lambdas = sorted(set(LAMBDAS + [ref.lam]))
+    lambdas = sorted(set(LAMBDAS + LAMBDAS_PHASE1 + [ref.lam]))
     print(f"Reference: lambda={ref.lam}, delta={ref.delta}, weights={ref.intent_weights}")
     print(f"Grid: {len(policies)} policies x {len(lambdas)} lambdas x {len(DELTAS)} deltas\n")
 
@@ -90,16 +93,16 @@ def main():
     out = pd.DataFrame(rows)
     matrix = out[out["delta"] == ref.delta].pivot(index="lambda", columns="policy", values="paper_tau_vs_ref")
     matrix = matrix[list(policies)]
-    os.makedirs(REPORTS, exist_ok=True)
-    out.to_csv(os.path.join(REPORTS, "phase5_sensitivity_analysis.csv"), index=False)
-    matrix.to_csv(os.path.join(REPORTS, "phase5_sensitivity_matrix.csv"))
+    os.makedirs(args.out, exist_ok=True)
+    out.to_csv(os.path.join(args.out, "phase5_sensitivity_analysis.csv"), index=False)
+    matrix.to_csv(os.path.join(args.out, "phase5_sensitivity_matrix.csv"))
 
     with pd.option_context("display.width", 200, "display.max_columns", 20):
         print(f"Paper-ranking Kendall tau vs reference (delta = {ref.delta}):")
         print(matrix.to_string())
     print(f"\nAcross all {len(out)} grid points: paper tau min {out['paper_tau_vs_ref'].min():.4f}, "
           f"median {out['paper_tau_vs_ref'].median():.4f}")
-    print(f"Saved reports/phase5_sensitivity_analysis.csv and reports/phase5_sensitivity_matrix.csv in {REPORTS}")
+    print(f"Saved reports/phase5_sensitivity_analysis.csv and reports/phase5_sensitivity_matrix.csv in {args.out}")
 
 
 if __name__ == "__main__":

@@ -39,9 +39,9 @@ DEFAULT_AUTHORS = os.path.join(ROOT, "data", "paper_authors_edges.csv")
 REPORTS = os.path.join(HERE, "reports")
 
 BANNER = (
-    "NOTE: Hop-2 intents/attention come from the OLD model run and lambda is a\n"
-    "placeholder until Phase 1 finishes. These numbers test the pipeline only;\n"
-    "do not put them in the paper. Rerun with --predictions / --lam afterwards."
+    "NOTE: with the default (OLD April) predictions these numbers test the pipeline only.\n"
+    "Phase 1 run: --predictions data/phase1/results/edge_predictions_phase1.parquet --lam 0.131\n"
+    "(lambda range 0.08-0.16). Even then this SciCite graph gives 0/1/2 paper scores; see DATA LIMITS."
 )
 
 
@@ -58,8 +58,16 @@ def load_phase5_graph(predictions=DEFAULT_PREDICTIONS, authors=DEFAULT_AUTHORS):
     pred = pd.read_parquet(predictions).rename(
         columns={"citing_paper_id": "citing_id", "cited_paper_id": "cited_id",
                  "predicted_intent": "pred_intent", "raw_importance": "alpha"})
-    pred = pred[["citing_id", "cited_id", "pred_intent", "alpha"]].drop_duplicates(["citing_id", "cited_id"])
+    keep = ["citing_id", "cited_id", "pred_intent", "alpha"] + (["has_context"] if "has_context" in pred else [])
+    pred = pred[keep].drop_duplicates(["citing_id", "cited_id"])
     pred["pred_intent"] = pred["pred_intent"].str.lower().str.strip()
+    # Edges with no citation sentence: the model's label is a guess from the graph alone.
+    # Team decision (Phase 1 report 8.6): they get intent weight 1.0, i.e. Background.
+    no_ctx = 0
+    if "has_context" in pred:
+        no_ctx = int((~pred["has_context"].astype(bool) & (pred["pred_intent"] != "background")).sum())
+        pred.loc[~pred["has_context"].astype(bool), "pred_intent"] = "background"
+        pred = pred.drop(columns="has_context")
 
     h1 = edges[(edges["hop"] == 1) & edges["delta_t"].notna()].copy()
     h2 = edges[(edges["hop"] == 2) & edges["delta_t"].notna()].drop(columns="intent")
@@ -72,11 +80,11 @@ def load_phase5_graph(predictions=DEFAULT_PREDICTIONS, authors=DEFAULT_AUTHORS):
     edges["intent"] = edges["intent"].astype(str)
     citers = h1.groupby("cited_id").size()
     attn = h2["alpha"] * h2.groupby("cited_id")["citing_id"].transform("size")
-    info.update(hop1_edges_used=len(h1), hop2_edges_used=len(h2),
+    info.update(hop1_edges_used=len(h1), hop2_edges_used=len(h2), no_context_set_to_background=no_ctx,
                 hop0_papers=int(h1["cited_id"].nunique()),
                 share_hop0_with_one_citer=float((citers == 1).mean()),
                 max_hop2_citers=int(h2.groupby("cited_id").size().max()),
-                attention_spread=float(attn.max() - attn.min()))
+                attention_spread=float(attn.std()))
 
     hop0 = set(h1["cited_id"])
     auth = pd.read_csv(authors, dtype={"paper_id": str, "author_id": str})
@@ -111,12 +119,15 @@ def describe(info):
         f"Authors: {info['authors']:,} on {info['hop0_papers_with_authors']:,} Hop-0 papers "
         f"(max {info['max_hop0_papers_per_author']} papers per author)",
     ]
+    if info.get("no_context_set_to_background"):
+        lines.append(f"Hop-2 edges with no citation sentence relabelled Background: {info['no_context_set_to_background']:,}")
     warn = []
     if info["share_hop0_with_one_citer"] > 0.5:
         warn.append(f"{info['share_hop0_with_one_citer']:.1%} of Hop-0 papers have exactly ONE Hop-1 citer here "
                     "(SciCite lists one citing paper per pair), so 2-hop paper scores can only be 0, 1 or 2.")
-    if info["attention_spread"] < 0.2:
-        warn.append(f"Attention is near-uniform in this predictions file (spread {info['attention_spread']:.3f}), "
+    if info["attention_spread"] < 0.1:
+        warn.append(f"Attention is near-uniform in this predictions file (SD of attention x in-degree "
+                    f"{info['attention_spread']:.3f}), "
                     "so attention variants cannot differ from their no-attention twins.")
     if info["max_hop0_papers_per_author"] < 3:
         warn.append("No author has 3+ Hop-0 papers, so author-level results are just paper-level ones divided by a_p.")
